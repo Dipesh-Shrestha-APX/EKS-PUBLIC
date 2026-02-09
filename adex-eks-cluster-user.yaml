@@ -1,0 +1,74 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: IAM user for creating EKS cluster via Terraform (console-equivalent)
+
+Resources:
+  AdexEKSUser:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: Adex-EKS
+
+  AdexEKSPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: AdexEKSClusterCreatePolicy
+      Users:
+        - !Ref AdexEKSUser
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+
+          # -------- EKS core --------
+          - Effect: Allow
+            Action:
+              - eks:CreateCluster
+              - eks:DeleteCluster
+              - eks:DescribeCluster
+              - eks:ListClusters
+              - eks:UpdateClusterConfig
+              - eks:UpdateClusterVersion
+              - eks:CreateAddon
+              - eks:UpdateAddon
+              - eks:DeleteAddon
+              - eks:DescribeAddon
+              - eks:ListAddons
+              - eks:CreateAccessEntry
+              - eks:AssociateAccessPolicy
+            Resource: "*"
+
+          # -------- EC2 networking (VPC already exists) --------
+          - Effect: Allow
+            Action:
+              - ec2:DescribeVpcs
+              - ec2:DescribeSubnets
+              - ec2:DescribeSecurityGroups
+              - ec2:DescribeRouteTables
+              - ec2:DescribeAvailabilityZones
+            Resource: "*"
+
+          # -------- IAM (cluster role only) --------
+          - Effect: Allow
+            Action:
+              - iam:GetRole
+              - iam:PassRole
+            Resource: "*"
+
+          # -------- Logs (control plane) --------
+          - Effect: Allow
+            Action:
+              - logs:CreateLogGroup
+              - logs:DescribeLogGroups
+            Resource: "*"
+
+          - Effect: Allow
+            Action:
+              - sts:GetCallerIdentity
+            Resource: "*"
+
+  AdexEKSAccessKey:
+    Type: AWS::IAM::AccessKey
+    Properties:
+      UserName: !Ref AdexEKSUser
+
+Outputs:
+  UserName:
+    Value: Adex-EKS
